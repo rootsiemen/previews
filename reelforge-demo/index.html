@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReelForge — Faceless Video Factory</title>
+<style>
+  :root{
+    --bg:#0a0c11;
+    --bg2:#0e1118;
+    --card:#12151f;
+    --card2:#171b28;
+    --line:#232839;
+    --text:#eef0f7;
+    --muted:#9aa3b8;
+    --muted2:#6b7340;
+    --accent:#7c5cff;
+    --accent2:#00d4b8;
+    --grad:linear-gradient(120deg,#7c5cff 0%,#b04dff 48%,#00d4b8 130%);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(900px 480px at 12% -10%, rgba(124,92,255,.20), transparent 60%),
+      radial-gradient(800px 420px at 95% 0%, rgba(0,212,184,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.55;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{
+    width:46px;height:46px;border-radius:13px;background:var(--grad);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+    box-shadow:0 8px 24px rgba(124,92,255,.35);
+  }
+  .logo svg{width:22px;height:22px;fill:#fff}
+  .wordmark{font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
+  .wordmark span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{font-size:13px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .badge{
+    font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffd76a;
+    border:1px solid rgba(255,215,106,.45);background:rgba(255,215,106,.08);
+    padding:6px 12px;border-radius:999px;white-space:nowrap;
+  }
+
+  /* ---------- card ---------- */
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 24px 30px;box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .step-label{
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    margin:26px 0 12px;
+  }
+  .step-label:first-child{margin-top:0}
+  .step-label .num{
+    width:22px;height:22px;border-radius:7px;background:rgba(124,92,255,.16);
+    border:1px solid rgba(124,92,255,.45);color:#c4b2ff;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:0;
+  }
+  .step-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  textarea{
+    width:100%;min-height:218px;resize:vertical;
+    background:#0b0e15;border:1px solid var(--line);border-radius:13px;
+    color:var(--text);font:15px/1.65 "Segoe UI",system-ui,sans-serif;
+    padding:15px 16px;outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,92,255,.22)}
+  .script-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}
+  .hint{font-size:13px;color:var(--muted)}
+  .counter{font-size:13px;font-weight:700;color:var(--accent2)}
+
+  /* ---------- pickers ---------- */
+  .voice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .voice-card{
+    background:#0b0e15;border:1.5px solid var(--line);border-radius:14px;
+    padding:15px 14px;cursor:pointer;transition:border-color .18s, background .18s, transform .18s;
+    position:relative;user-select:none;
+  }
+  .voice-card:hover{border-color:#3a4160;transform:translateY(-1px)}
+  .voice-card.selected{border-color:var(--accent);background:rgba(124,92,255,.09);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+  .voice-card .vname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+  .voice-card .vdesc{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .wave{display:flex;gap:2.5px;align-items:flex-end;height:18px;margin-bottom:10px}
+  .wave i{display:block;width:3.5px;border-radius:2px;background:linear-gradient(180deg,var(--accent2),var(--accent))}
+  .pill{
+    position:absolute;top:11px;right:11px;font-size:10.5px;font-weight:800;letter-spacing:.05em;
+    color:#0b0e15;background:linear-gradient(120deg,#ffd76a,#ffb84d);
+    padding:3px 8px;border-radius:999px;
+  }
+  .dropzone{
+    margin-top:10px;border:1.5px dashed #39415e;border-radius:10px;padding:9px 10px;
+    font-size:12px;color:var(--muted);text-align:center;background:rgba(255,255,255,.02);
+  }
+
+  .toggle-row{display:flex;gap:12px;flex-wrap:wrap}
+  .toggle-btn{
+    flex:1;min-width:180px;background:#0b0e15;border:1.5px solid var(--line);border-radius:13px;
+    color:var(--text);padding:13px 16px;cursor:pointer;text-align:left;
+    transition:border-color .18s, background .18s;font:inherit;
+  }
+  .toggle-btn:hover{border-color:#3a4160}
+  .toggle-btn.selected{border-color:var(--accent);background:rgba(124,92,255,.09);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+  .toggle-btn .t{font-weight:700;font-size:15px;display:block}
+  .toggle-btn .d{font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
+
+  .swatches{display:flex;gap:12px;flex-wrap:wrap}
+  .swatch{
+    border:1.5px solid var(--line);background:#0b0e15;border-radius:13px;cursor:pointer;
+    padding:10px 14px 9px;font:inherit;color:var(--text);min-width:138px;text-align:left;
+    transition:border-color .18s, background .18s;
+  }
+  .swatch:hover{border-color:#3a4160}
+  .swatch.selected{border-color:var(--accent);background:rgba(124,92,255,.09);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+  .swatch .cap{display:block;font-size:17px;font-weight:800;letter-spacing:.02em;line-height:1.25}
+  .swatch .cap small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:3px;text-transform:uppercase}
+  .cap-bold{color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.9)}
+  .cap-yellow{color:#ffd60a;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.9)}
+  .cap-min{color:#e8eaf2;font-weight:600 !important;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+
+  /* ---------- generate / progress ---------- */
+  .generate{
+    width:100%;margin-top:30px;border:none;cursor:pointer;border-radius:15px;
+    background:var(--grad);color:#fff;font:800 18px/1 "Segoe UI",system-ui,sans-serif;
+    padding:18px 20px;letter-spacing:.02em;box-shadow:0 14px 34px rgba(124,92,255,.35);
+    transition:transform .15s, filter .15s, opacity .15s;
+    display:flex;align-items:center;justify-content:center;gap:11px;
+  }
+  .generate:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .generate:active{transform:translateY(0)}
+  .generate:disabled{opacity:.55;cursor:wait;transform:none}
+  .generate svg{width:20px;height:20px;fill:#fff}
+
+  .progress-panel{display:none;margin-top:24px;background:#0b0e15;border:1px solid var(--line);border-radius:14px;padding:18px 18px 15px}
+  .progress-panel.show{display:block}
+  .bar-track{height:9px;border-radius:99px;background:#1b2030;overflow:hidden;margin-bottom:16px}
+  .bar-fill{height:100%;width:0%;border-radius:99px;background:var(--grad);transition:width .35s ease}
+  .pstep{display:flex;align-items:center;gap:11px;padding:6px 2px;color:var(--muted);font-size:14.5px;transition:color .2s}
+  .pstep .dot{
+    width:23px;height:23px;border-radius:50%;border:2px solid #39415e;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;background:#12151f;
+  }
+  .pstep .dot svg{width:12px;height:12px;fill:#fff;opacity:0;transform:scale(.4);transition:opacity .2s,transform .2s}
+  .pstep.active{color:var(--text)}
+  .pstep.active .dot{border-color:var(--accent)}
+  .pstep.active .dot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 0.8s ease-in-out infinite alternate}
+  .pstep.done{color:var(--text)}
+  .pstep.done .dot{background:var(--accent2);border-color:var(--accent2)}
+  .pstep.done .dot::after{display:none}
+  .pstep.done .dot svg{opacity:1;transform:scale(1)}
+  .pstep .st{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+  @keyframes pulse{from{opacity:.45}to{opacity:1}}
+
+  /* ---------- result ---------- */
+  .result{display:none;margin-top:28px;text-align:center}
+  .result.show{display:block}
+  .result h2{font-size:21px;font-weight:800;letter-spacing:-.3px}
+  .result .rsub{color:var(--muted);font-size:14px;margin-top:4px}
+  .phone{
+    margin:20px auto 0;width:min(300px,86vw);aspect-ratio:9/16;
+    background:#000;border-radius:34px;padding:10px;
+    border:1px solid #2c3247;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 6px #141824;
+  }
+  .phone video{width:100%;height:100%;object-fit:cover;border-radius:25px;display:block;background:#000}
+  .dl{
+    display:inline-flex;align-items:center;gap:10px;margin-top:22px;
+    background:var(--grad);color:#fff;text-decoration:none;font-weight:800;font-size:16px;
+    padding:14px 26px;border-radius:13px;box-shadow:0 12px 30px rgba(0,212,184,.25);
+    transition:transform .15s, filter .15s;
+  }
+  .dl:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .dl svg{width:18px;height:18px;fill:#fff}
+  .meta{margin-top:13px;font-size:13px;color:var(--muted);letter-spacing:.03em}
+
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer a{color:var(--accent2);text-decoration:none;font-weight:600}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:640px){
+    .voice-grid{grid-template-columns:1fr}
+    .card{padding:20px 16px 24px}
+    .wordmark{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+      </div>
+      <div>
+        <div class="wordmark">Reel<span>Forge</span></div>
+        <div class="tagline">Faceless Video Factory</div>
+      </div>
+    </div>
+    <div class="badge">DESIGN DEMO</div>
+  </header>
+
+  <main class="card">
+
+    <!-- 1 · Script -->
+    <div class="step-label"><span class="num">1</span> Your Script</div>
+    <textarea id="script" spellcheck="false">@title: The City That Never Sleeps
+Every night, this city rewrites itself in light. Millions of windows, millions of stories, all awake at once.
+
+@title: The Quiet Hours
+But just before dawn, there is a quiet hour. The streets empty, the noise fades, and the city holds its breath.
+
+@title: A New Day Begins
+Then the sun rises, and everything starts again. New plans, new chances, new stories waiting to be told.</textarea>
+    <div class="script-meta">
+      <div class="hint">Separate scenes with a blank line. Start a scene with <b>@title:</b> to give it a heading.</div>
+      <div class="counter" id="sceneCount">3 scenes detected</div>
+    </div>
+
+    <!-- 2 · Voice -->
+    <div class="step-label"><span class="num">2</span> Voice</div>
+    <div class="voice-grid" id="voiceGrid">
+      <div class="voice-card selected" data-voice="aria" tabindex="0" role="radio" aria-checked="true">
+        <div class="wave" aria-hidden="true"><i style="height:8px"></i><i style="height:15px"></i><i style="height:18px"></i><i style="height:11px"></i><i style="height:16px"></i><i style="height:7px"></i><i style="height:13px"></i></div>
+        <div class="vname">Aria</div>
+        <div class="vdesc">Neural Female — warm, clear narration</div>
+      </div>
+      <div class="voice-card" data-voice="guy" tabindex="0" role="radio" aria-checked="false">
+        <div class="wave" aria-hidden="true"><i style="height:12px"></i><i style="height:7px"></i><i style="height:16px"></i><i style="height:18px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:10px"></i></div>
+        <div class="vname">Guy</div>
+        <div class="vdesc">Neural Male — steady, documentary tone</div>
+      </div>
+      <div class="voice-card" data-voice="clone" tabindex="0" role="radio" aria-checked="false">
+        <span class="pill">PHASE 2</span>
+        <div class="wave" aria-hidden="true"><i style="height:9px"></i><i style="height:17px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:8px"></i><i style="height:15px"></i><i style="height:11px"></i></div>
+        <div class="vname">Clone My Voice</div>
+        <div class="vdesc">Narrate in your own voice from a short sample</div>
+        <div class="dropzone">Drop a 10–30s voice sample here, or click to browse</div>
+      </div>
+    </div>
+
+    <!-- 3 · Format -->
+    <div class="step-label"><span class="num">3</span> Format</div>
+    <div class="toggle-row" id="formatRow">
+      <button type="button" class="toggle-btn selected" data-format="916">
+        <span class="t">9:16 — Shorts / Reels</span>
+        <span class="d">1080 × 1920 vertical, for TikTok, Reels and Shorts</span>
+      </button>
+      <button type="button" class="toggle-btn" data-format="169">
+        <span class="t">16:9 — YouTube</span>
+        <span class="d">1920 × 1080 widescreen, for standard videos</span>
+      </button>
+    </div>
+
+    <!-- 4 · Subtitles -->
+    <div class="step-label"><span class="num">4</span> Subtitle Style</div>
+    <div class="swatches" id="subRow">
+      <button type="button" class="swatch selected" data-sub="bold">
+        <span class="cap cap-bold">Bold White<small>Classic Outline</small></span>
+      </button>
+      <button type="button" class="swatch" data-sub="yellow">
+        <span class="cap cap-yellow">Yellow Pop<small>High Energy</small></span>
+      </button>
+      <button type="button" class="swatch" data-sub="minimal">
+        <span class="cap cap-min">Minimal<small>Clean &amp; Light</small></span>
+      </button>
+    </div>
+
+    <!-- 5 · Generate -->
+    <button type="button" class="generate" id="generateBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2zm7 11l.9 3.1L23 17l-3.1.9L19 21l-.9-3.1L15 17l3.1-.9L19 13zM5 15l.8 2.7L8.5 18.5l-2.7.8L5 22l-.8-2.7L1.5 18.5l2.7-.8L5 15z"/></svg>
+      Generate Video
+    </button>
+
+    <div class="progress-panel" id="progressPanel" aria-live="polite">
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <div class="pstep" data-step="0"><span class="dot"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg></span> Narration <span class="st"></span></div>
+      <div class="pstep" data-step="1"><span class="dot"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg></span> Scenes <span class="st"></span></div>
+      <div class="pstep" data-step="2"><span class="dot"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg></span> Motion <span class="st"></span></div>
+      <div class="pstep" data-step="3"><span class="dot"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg></span> Subtitles <span class="st"></span></div>
+      <div class="pstep" data-step="4"><span class="dot"><svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg></span> Rendering <span class="st"></span></div>
+    </div>
+
+    <!-- Result -->
+    <section class="result" id="resultPanel">
+      <h2>Your video is ready</h2>
+      <p class="rsub">Rendered by the ReelForge engine — this is a real sample output.</p>
+      <div class="phone">
+        <video id="resultVideo" src="demo.mp4" controls playsinline preload="metadata"></video>
+      </div>
+      <br>
+      <a class="dl" href="demo.mp4" download>
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.6l3.6-3.6L17 11.4l-5 5-5-5L8.4 10 12 13.6V3h0zm-7 16h14v2H5v-2z"/></svg>
+        Download MP4
+      </a>
+      <div class="meta">1080 × 1920 &nbsp;•&nbsp; 22.8s &nbsp;•&nbsp; subtitles burned-in</div>
+    </section>
+
+  </main>
+
+  <footer>
+    ReelForge — design demo. The render engine connects in the next phase.<br>
+    Open source: <a href="https://github.com/loophalt/reelforge" target="_blank" rel="noopener">github.com/loophalt/reelforge</a>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* --- scene counter --- */
+  var scriptEl = document.getElementById('script');
+  var countEl  = document.getElementById('sceneCount');
+  function countScenes(){
+    var blocks = scriptEl.value.split(/\n\s*\n/).filter(function(b){ return b.trim().length > 0; });
+    var n = blocks.length;
+    countEl.textContent = n + (n === 1 ? ' scene detected' : ' scenes detected');
+  }
+  scriptEl.addEventListener('input', countScenes);
+  countScenes();
+
+  /* --- generic single-select groups --- */
+  function singleSelect(containerSel, itemSel){
+    var items = Array.prototype.slice.call(document.querySelectorAll(containerSel + ' ' + itemSel));
+    function pick(el){
+      items.forEach(function(i){
+        i.classList.toggle('selected', i === el);
+        if(i.getAttribute('role') === 'radio') i.setAttribute('aria-checked', i === el ? 'true' : 'false');
+      });
+    }
+    items.forEach(function(el){
+      el.addEventListener('click', function(){ pick(el); });
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(el); }
+      });
+    });
+  }
+  singleSelect('#voiceGrid', '.voice-card');
+  singleSelect('#formatRow', '.toggle-btn');
+  singleSelect('#subRow', '.swatch');
+
+  /* --- fake generation flow --- */
+  var btn     = document.getElementById('generateBtn');
+  var panel   = document.getElementById('progressPanel');
+  var bar     = document.getElementById('barFill');
+  var result  = document.getElementById('resultPanel');
+  var video   = document.getElementById('resultVideo');
+  var steps   = Array.prototype.slice.call(document.querySelectorAll('.pstep'));
+  var running = false;
+
+  btn.addEventListener('click', function(){
+    if(running) return;
+    running = true;
+    btn.disabled = true;
+    btn.lastChild.textContent = ' Generating… ';
+    result.classList.remove('show');
+    if(video){ try{ video.pause(); }catch(e){} }
+    panel.classList.add('show');
+    steps.forEach(function(s){
+      s.classList.remove('active','done');
+      s.querySelector('.st').textContent = '';
+    });
+    bar.style.width = '0%';
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+    var i = 0, total = steps.length, stepMs = 820;
+    function runStep(){
+      if(i > 0){
+        var prev = steps[i-1];
+        prev.classList.remove('active');
+        prev.classList.add('done');
+        prev.querySelector('.st').textContent = 'Done';
+      }
+      bar.style.width = Math.round((i / total) * 100) + '%';
+      if(i >= total){
+        btn.disabled = false;
+        btn.lastChild.textContent = ' Generate Again ';
+        running = false;
+        result.classList.add('show');
+        result.scrollIntoView({behavior:'smooth', block:'nearest'});
+        return;
+      }
+      var cur = steps[i];
+      cur.classList.add('active');
+      cur.querySelector('.st').textContent = 'Working…';
+      i++;
+      setTimeout(runStep, stepMs);
+    }
+    setTimeout(runStep, 150);
+  });
+})();
+</script>
+</body>
+</html>
